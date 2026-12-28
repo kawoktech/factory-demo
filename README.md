@@ -2,6 +2,8 @@
 
 Public showroom for the Kawok Tech software factory.
 
-Manual harness proof: first review should fail.
+Manual harness proof: second review should pass.
 
-Status: awaiting review
+Status: reviewed
+
+kawok-review: pass
