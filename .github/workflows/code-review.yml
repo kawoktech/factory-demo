@@ -1,0 +1,43 @@
+name: code-review
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Review README
+        id: review
+        run: |
+          set -euo pipefail
+          if grep -qx "kawok-review: pass" README.md; then
+            echo "result=pass" >> "$GITHUB_OUTPUT"
+            echo "README contains the pass marker."
+          else
+            echo "result=fail" >> "$GITHUB_OUTPUT"
+            echo "README is missing the pass marker."
+          fi
+
+      - name: Comment on pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ steps.review.outputs.result }}" = "pass" ]; then
+            gh pr comment "${{ github.event.pull_request.number }}" --body "Review passed. README includes \`kawok-review: pass\`."
+          else
+            gh pr comment "${{ github.event.pull_request.number }}" --body "Review failed. Iterate on README and add \`kawok-review: pass\`."
+          fi
+
+      - name: Fail when review does not pass
+        if: steps.review.outputs.result != 'pass'
+        run: exit 1
